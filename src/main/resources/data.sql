@@ -1,0 +1,15 @@
+INSERT INTO subject (title) VALUES ('Кіберфізичні системи');
+INSERT INTO subject (title) VALUES ('Розподілені корпоративні системи');
+INSERT INTO subject (title) VALUES ('Програмування на Java');
+INSERT INTO subject (title) VALUES ('Організація баз даних');
+INSERT INTO subject (title) VALUES ('Інтернет речей (IoT)');
+INSERT INTO subject (title) VALUES ('Комп’ютерні мережі');
+INSERT INTO subject (title) VALUES ('Архітектура ПЗ');
+INSERT INTO subject (title) VALUES ('Хмарні технології');
+INSERT INTO subject (title) VALUES ('Методи штучного інтелекту');
+INSERT INTO subject (title) VALUES ('Захист інформації');
+INSERT INTO subject (title) VALUES ('Операційні системи');
+INSERT INTO subject (title) VALUES ('Web-технології та дизайн');
+INSERT INTO subject (title) VALUES ('Управління ІТ-проєктами');
+INSERT INTO subject (title) VALUES ('Чисельні методи');
+INSERT INTO subject (title) VALUES ('Паралельні та розподілені обчислення');
