@@ -1,23 +1,16 @@
 package com.sane4ka.students;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.boot.SpringApplication;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Bean;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 
 @SpringBootTest
+// Додаємо цю анотацію і сюди, щоб він не падав без H2
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class StudentsApplicationTests {
 
-	public static void main(String[] args) {
-		SpringApplication.run(StudentsApplication.class, args);
+	@Test
+	void contextLoads() {
+		// Тест просто перевіряє, чи завантажується додаток
 	}
-
-	@Bean
-	CommandLineRunner run() {
-		return args -> {
-			System.out.println("Application started successfully!");
-		};
-	}
-
 }
