@@ -6,14 +6,19 @@ import java.util.List;
 
 @Entity
 @Data
+@Table(name = "students")
 public class Student {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String fullName;      // ПІБ
-    private String studentIdCard; // Номер квитка
-    private int course;           // Курс
+    private String fullName;
+    private String studentIdCard;
+    private int course;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User owner;
 
     @ManyToMany
     @JoinTable(

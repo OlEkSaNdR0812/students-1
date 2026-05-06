@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <!-- 1. Створення таблиць безпеки -->
+    <changeSet id="20260504-1" author="sane4ka">
+        <createTable tableName="roles">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="varchar(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="users">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="username" type="varchar(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="password" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="user_roles">
+            <column name="user_id" type="bigint">
+                <constraints nullable="false" foreignKeyName="fk_user_roles_user" referencedTableName="users" referencedColumnNames="id"/>
+            </column>
+            <column name="role_id" type="bigint">
+                <constraints nullable="false" foreignKeyName="fk_user_roles_role" referencedTableName="roles" referencedColumnNames="id"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- 2. Оновлення таблиці Student для розмежування даних -->
+    <changeSet id="20260504-0" author="sane4ka">
+        <createTable tableName="students">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="full_name" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="student_id_card" type="varchar(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="course" type="int">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- Тепер цей блок спрацює, бо таблиця "students" уже існує -->
+    <changeSet id="20260504-2" author="sane4ka">
+        <addColumn tableName="students">
+            <column name="user_id" type="bigint">
+                <constraints foreignKeyName="fk_student_owner" referencedTableName="users" referencedColumnNames="id"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <!-- Створення таблиці предметів -->
+    <changeSet id="20260504-4" author="sane4ka">
+        <createTable tableName="subjects">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="varchar(100)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+        </createTable>
+
+        <!-- Створення таблиці зв'язку Many-to-Many -->
+        <createTable tableName="student_subjects">
+            <column name="student_id" type="bigint">
+                <constraints nullable="false" foreignKeyName="fk_ss_student" referencedTableName="students" referencedColumnNames="id"/>
+            </column>
+            <column name="subject_id" type="bigint">
+                <constraints nullable="false" foreignKeyName="fk_ss_subject" referencedTableName="subjects" referencedColumnNames="id"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- 3. Початкові дані: Ролі та Адмін -->
+    <changeSet id="20260504-3" author="sane4ka">
+        <!-- Створення стандартних ролей -->
+        <insert tableName="roles">
+            <column name="name" value="ROLE_ADMIN"/>
+        </insert>
+        <insert tableName="roles">
+            <column name="name" value="ROLE_CUSTOMER"/>
+        </insert>
+
+        <!-- Створення головного адміністратора (логін: admin, пароль: password) -->
+        <!-- Хеш згенеровано за допомогою BCrypt -->
+        <insert tableName="users">
+            <column name="username" value="admin"/>
+            <column name="password" value="$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00dmReCXQsS9zG"/>
+        </insert>
+
+        <!-- Призначаємо роль ROLE_ADMIN (id=1) користувачу admin (id=1) -->
+        <insert tableName="user_roles">
+            <column name="user_id" value="1"/>
+            <column name="role_id" value="1"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>
