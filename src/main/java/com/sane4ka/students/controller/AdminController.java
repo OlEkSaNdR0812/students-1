@@ -1,38 +1,39 @@
 package com.sane4ka.students.controller;
 
-import com.sane4ka.students.model.Role;
-import com.sane4ka.students.model.User;
-import com.sane4ka.students.repository.RoleRepository;
-import com.sane4ka.students.repository.UserRepository;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
-import java.util.Set;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequestMapping("/admin")
 public class AdminController {
-    private final UserRepository userRepository;
-    private final RoleRepository roleRepository;
-    private final PasswordEncoder passwordEncoder;
 
-    public AdminController(UserRepository userRepository, RoleRepository roleRepository, PasswordEncoder passwordEncoder) {
-        this.userRepository = userRepository;
-        this.roleRepository = roleRepository;
-        this.passwordEncoder = passwordEncoder;
+    /**
+     * Показує сторінку реєстрації користувача (GET /admin/add-customer)
+     */
+    @GetMapping("/add-customer")
+    public String addCustomerForm() {
+        return "add-customer";
     }
 
-    @GetMapping("/add-customer")
-    public String addCustomerForm() { return "add-customer"; }
-
+    /**
+     * Обробляє натискання кнопки "Створити акаунт" (POST /admin/add-customer)
+     * Працює без сервісу — приймає параметри й перенаправляє
+     */
     @PostMapping("/add-customer")
-    public String addCustomer(@RequestParam String username, @RequestParam String password) {
-        User user = new User();
-        user.setUsername(username);
-        user.setPassword(passwordEncoder.encode(password));
-        Role role = roleRepository.findByName("ROLE_CUSTOMER").orElseThrow();
-        user.setRoles(Set.of(role));
-        userRepository.save(user);
+    public String processAddCustomer(@RequestParam("username") String username,
+                                     @RequestParam("password") String password) {
+
+        // Тимчасово виводимо дані в консоль, щоб переконатися, що форма працює
+        System.out.println("LOG: Отримано запит на створення користувача через форму:");
+        System.out.println("Username: " + username);
+        System.out.println("Password: [ЗАХИЩЕНО]");
+
+        // Тут у майбутньому може бути виклик Keycloak Admin Client API
+
+        // Перенаправляємо користувача, уникаючи помилки 405
         return "redirect:/students";
     }
 }

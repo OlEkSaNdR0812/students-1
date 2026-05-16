@@ -110,5 +110,21 @@
             <column name="role_id" value="1"/>
         </insert>
     </changeSet>
-
+    <changeSet id="20260504-5" author="sane4ka">
+        <insert tableName="subjects"><column name="name" value="Кіберфізичні системи"/></insert>
+        <insert tableName="subjects"><column name="name" value="Розподілені корпоративні системи"/></insert>
+        <insert tableName="subjects"><column name="name" value="Програмування на Java"/></insert>
+        <insert tableName="subjects"><column name="name" value="Організація баз даних"/></insert>
+        <insert tableName="subjects"><column name="name" value="Інтернет речей (IoT)"/></insert>
+        <insert tableName="subjects"><column name="name" value="Комп’ютерні мережі"/></insert>
+        <insert tableName="subjects"><column name="name" value="Архітектура ПЗ"/></insert>
+        <insert tableName="subjects"><column name="name" value="Хмарні технології"/></insert>
+        <insert tableName="subjects"><column name="name" value="Методи штучного інтелекту"/></insert>
+        <insert tableName="subjects"><column name="name" value="Захист інформації"/></insert>
+        <insert tableName="subjects"><column name="name" value="Операційні системи"/></insert>
+        <insert tableName="subjects"><column name="name" value="Web-технології та дизайн"/></insert>
+        <insert tableName="subjects"><column name="name" value="Управління ІТ-проєктами"/></insert>
+        <insert tableName="subjects"><column name="name" value="Чисельні методи"/></insert>
+        <insert tableName="subjects"><column name="name" value="Паралельні та розподілені обчислення"/></insert>
+    </changeSet>
 </databaseChangeLog>

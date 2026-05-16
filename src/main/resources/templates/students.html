@@ -1,28 +1,28 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <title>Управління студентами</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="container py-5">
+
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h2>Список групи</h2>
-        <p class="text-muted small mb-0">Користувач: <strong sec:authentication="name">Admin</strong></p>
+        <p class="text-muted small mb-0">Користувач: <strong sec:authentication="principal.preferredUsername">User</strong></p>
     </div>
     <div class="d-flex gap-2">
-        <a th:href="@{/students/add}" class="btn btn-success">Додати студента</a>
+        <a th:href="@{/students/add}" sec:authorize="hasAnyRole('ADMIN', 'CUSTOMER')" class="btn btn-success">Додати студента</a>
 
-        <!-- Кнопка Логону (Виходу) -->
-        <form th:action="@{/logout}" method="post" style="display: inline;">
-            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-            <button type="submit" class="btn btn-outline-danger">Вийти</button>
-        </form>
+        <a th:href="@{/logout}" class="btn btn-outline-danger">Вийти</a>
     </div>
 </div>
-<div sec:authorize="hasRole('ADMIN')">
-    <a th:href="@{/admin/add-customer}">Додати кастомера</a>
+
+<div sec:authorize="hasRole('ADMIN')" class="alert alert-warning shadow-sm mb-4">
+    <h5>Панель адміністратора Keycloak</h5>
+    <p class="mb-2">Ви маєте права на керування кастомерами.</p>
+    <a th:href="@{/admin/add-customer}" class="btn btn-dark btn-sm">Керування кастомерами</a>
 </div>
 
 <table class="table table-bordered shadow-sm">
@@ -32,7 +32,7 @@
         <th>Студентський</th>
         <th>Курс</th>
         <th>Предмети</th>
-        <th>Дії</th>
+        <th sec:authorize="hasRole('ADMIN')">Дії</th>
     </tr>
     </thead>
     <tbody>
@@ -41,16 +41,16 @@
         <td th:text="${student.studentIdCard}"></td>
         <td th:text="${student.course}"></td>
         <td>
-            <span th:each="sub : ${student.subjects}" class="badge bg-primary me-1" th:text="${sub.title}"></span>
+            <span th:each="sub : ${student.subjects}" class="badge bg-primary me-1" th:text="${sub.name}"></span>
         </td>
-        <td>
+        <td sec:authorize="hasRole('ADMIN')">
             <a th:href="@{/students/delete/{id}(id=${student.id})}"
                class="btn btn-danger btn-sm"
                onclick="return confirm('Ви впевнені?')">Видалити</a>
         </td>
-
     </tr>
     </tbody>
 </table>
+
 </body>
 </html>

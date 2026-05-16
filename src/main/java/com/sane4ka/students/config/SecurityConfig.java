@@ -1,41 +1,65 @@
 package com.sane4ka.students.config;
 
-import com.sane4ka.students.service.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.authority.mapping.GrantedAuthoritiesMapper;
+import org.springframework.security.oauth2.core.oidc.user.OidcUserAuthority;
 import org.springframework.security.web.SecurityFilterChain;
 
+import java.util.*;
+
 @Configuration
+@EnableWebSecurity
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, GrantedAuthoritiesMapper authoritiesMapper) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/css/**").permitAll()
+                        .requestMatchers("/", "/css/**", "/js/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/students/**").hasAnyRole("ADMIN", "CUSTOMER")
                         .anyRequest().authenticated()
                 )
-                .formLogin(form -> form
-                        .loginPage("/login")
+                .oauth2Login(oauth2 -> oauth2
+                        // ВИПРАВЛЕНО: передаємо з параметрів методу filterChain
+                        .userInfoEndpoint(userInfo -> userInfo.userAuthoritiesMapper(authoritiesMapper))
                         .defaultSuccessUrl("/students", true)
-                        .permitAll()
                 )
-                .logout(logout -> logout.logoutSuccessUrl("/login?logout").permitAll());
+                .logout(logout -> logout
+                        .logoutSuccessUrl("http://localhost:8180/realms/students_realm/protocol/openid-connect/logout?redirect_uri=http://localhost:8080/")
+                );
+
         return http.build();
     }
 
     @Bean
-    public BCryptPasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
+    public GrantedAuthoritiesMapper userAuthoritiesMapper() {
+        return (authorities) -> {
+            Set<GrantedAuthority> mappedAuthorities = new HashSet<>();
+            authorities.forEach(authority -> {
+                if (authority instanceof OidcUserAuthority oidcAuth) {
+                    // ВИПРАВЛЕНО: перемкнулися на getUserInfo(), щоб точно бачити realm_access
+                    var userInfo = oidcAuth.getUserInfo();
 
-    @Bean
-    public DaoAuthenticationProvider authenticationProvider(CustomUserDetailsService uds) {
-        DaoAuthenticationProvider auth = new DaoAuthenticationProvider();
-        auth.setUserDetailsService(uds);
-        auth.setPasswordEncoder(passwordEncoder());
-        return auth;
+                    if (userInfo != null) {
+                        Map<String, Object> realmAccess = userInfo.getClaim("realm_access");
+                        if (realmAccess != null && realmAccess.containsKey("roles")) {
+                            List<String> roles = (List<String>) realmAccess.get("roles");
+
+                            // .toUpperCase() захищає від розбіжностей у регістрі ("admin" -> "ADMIN")
+                            roles.forEach(role -> mappedAuthorities.add(
+                                    new SimpleGrantedAuthority("ROLE_" + role.toUpperCase())
+                            ));
+                        }
+                    }
+                }
+            });
+            return mappedAuthorities;
+        };
     }
 }

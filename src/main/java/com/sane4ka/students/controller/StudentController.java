@@ -1,72 +1,66 @@
 package com.sane4ka.students.controller;
 
 import com.sane4ka.students.model.Student;
-import com.sane4ka.students.model.User;
-import com.sane4ka.students.repository.StudentRepository;
-import com.sane4ka.students.repository.SubjectRepository;
-import com.sane4ka.students.repository.UserRepository;
 import com.sane4ka.students.service.StudentService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 
 @Controller
-@RequestMapping("/students")
 public class StudentController {
 
-    @Autowired
-    private StudentService studentService;
+    private final StudentService studentService;
 
-    @Autowired
-    private StudentRepository studentRepository;
-
-    @Autowired
-    private SubjectRepository subjectRepository;
-
-    @Autowired
-    private UserRepository userRepository;
-
-    // Один метод для перегляду (фільтрує дані залежно від ролі)
-    @GetMapping
-    public String listStudents(Model model, Authentication authentication) {
-        String username = authentication.getName();
-        boolean isAdmin = authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-
-        List<Student> students = isAdmin ?
-                studentService.findAll() :
-                studentRepository.findAllByOwnerUsername(username);
-
-        model.addAttribute("students", students);
-        model.addAttribute("isAdmin", isAdmin);
-        return "student-list";
+    public StudentController(StudentService studentService) {
+        this.studentService = studentService;
     }
 
-    @GetMapping("/add")
-    public String showAddForm(Model model) {
+    @GetMapping("/students")
+    public String listStudents(Model model, @AuthenticationPrincipal OidcUser principal) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
+
+        String username = principal.getPreferredUsername();
+
+        // Перевірка ролі ADMIN у токені Keycloak
+        boolean isAdmin = principal.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        if (isAdmin) {
+            // Адмін бачить абсолютно всіх студентів додатка
+            model.addAttribute("students", studentService.getAllStudents());
+        } else {
+            // Кастомер бачить лише записи, де він є власником
+            model.addAttribute("students", studentService.getStudentsByOwner(username));
+        }
+
+        model.addAttribute("username", principal.getFullName() != null ? principal.getFullName() : username);
+        return "students";
+    }
+
+    @GetMapping("/students/add")
+    public String showStudentForm(Model model) {
         model.addAttribute("student", new Student());
-        model.addAttribute("allSubjects", subjectRepository.findAll());
+
+        // Завантажуємо реальні 15 предметів із бази даних, створених Liquibase
+        model.addAttribute("allSubjects", studentService.getAllSubjects());
+
         return "student-form";
     }
 
-    @PostMapping("/save")
-    public String saveStudent(@ModelAttribute("student") Student student, Authentication authentication) {
-        // Знаходимо поточного юзера і робимо його власником студента
-        User currentUser = userRepository.findByUsername(authentication.getName())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+    @PostMapping("/students/save")
+    public String saveStudent(@ModelAttribute("student") Student student, @AuthenticationPrincipal OidcUser principal) {
+        if (principal != null) {
+            // Записуємо текстовий логін з Keycloak у колонку owner_username
+            student.setOwner(principal.getPreferredUsername());
+        }
 
-        student.setOwner(currentUser);
         studentService.save(student);
-        return "redirect:/students";
-    }
-
-    @GetMapping("/delete/{id}")
-    public String deleteStudent(@PathVariable Long id) {
-        studentService.delete(id);
         return "redirect:/students";
     }
 }

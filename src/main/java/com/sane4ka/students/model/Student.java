@@ -8,6 +8,7 @@ import java.util.List;
 @Data
 @Table(name = "students")
 public class Student {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -16,9 +17,18 @@ public class Student {
     private String studentIdCard;
     private int course;
 
-    @ManyToOne
-    @JoinColumn(name = "user_id")
-    private User owner;
+    @Column(name = "owner_username")
+    private String owner;
+
+    // Геттер і сеттер можна видалити, якщо у вас стоїть анотація @Data від Lombok.
+    // Але якщо хочете залишити їх явними — це теж абсолютно нормально:
+    public void setOwner(String owner) {
+        this.owner = owner;
+    }
+
+    public String getOwner() {
+        return owner;
+    }
 
     @ManyToMany
     @JoinTable(
